@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="64" viewBox="0 0 320 64" role="img" aria-label="Porto Bank">
+  <!-- PLACEHOLDER RECRIADO — Porto Bank — para protótipo interno. NÃO é o arquivo oficial.
+       Substituir pelo logo oficial da Porto Bank antes de qualquer uso externo/produção.
+       Formação oficial: vela (3 listras, 2022) + logotipo Porto + descritivo da vertical (Bank).
+       Fonte: https://blog.portoseguro.com.br/brand -->
+  <rect x="0" y="0" width="64" height="64" rx="12" fill="#0057A8"/>
+  <g fill="#FFFFFF">
+    <path d="M14 20 Q32 12 50 20 Q32 26 14 20 Z"/>
+    <path d="M14 32 Q32 24 50 32 Q32 38 14 32 Z"/>
+    <path d="M14 44 Q32 36 50 44 Q32 50 14 44 Z"/>
+  </g>
+  <text x="76" y="34" font-family="system-ui, Segoe UI, Roboto, sans-serif" font-size="30" font-weight="700" fill="#12263A">Porto</text>
+  <text x="76" y="56" font-family="system-ui, Segoe UI, Roboto, sans-serif" font-size="20" font-weight="600" letter-spacing="4" fill="#0057A8">BANK</text>
+</svg>

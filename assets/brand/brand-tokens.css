@@ -1,0 +1,33 @@
+/* Porto Bank — Design tokens (PROVISÓRIO — validar hex no manual oficial antes de produção)
+   Fonte: specs/BRAND.md — azul tradicional da Porto como base, vela como símbolo,
+   Porto Roobert (arredondada) como tipografia. */
+:root {
+  --porto-bank-blue: #0057A8;
+  --porto-bank-blue-dark: #003E7E;
+  --porto-bank-blue-light: #2E86D6;
+  --porto-bank-accent: #00A9A5;
+  --porto-bank-sky: #7FC4F0;
+  --porto-bank-ink: #12263A;
+  --porto-bank-bg: #F4F7FB;
+  --porto-bank-success: #1B9E6B;
+  --porto-bank-warning: #F2A900;
+  --porto-bank-danger: #D64545;
+  --porto-bank-radius: 12px;
+  --porto-bank-font: system-ui, "Segoe UI", Roboto, sans-serif;
+  /* Apelidos (compatibilidade) */
+  --porto-blue: var(--porto-bank-blue);
+  --porto-blue-dark: var(--porto-bank-blue-dark);
+  --porto-blue-light: var(--porto-bank-blue-light);
+  --porto-sky: var(--porto-bank-sky);
+  --porto-sail: #FFFFFF;
+  --porto-ink: var(--porto-bank-ink);
+  --porto-bg: var(--porto-bank-bg);
+  --porto-success: var(--porto-bank-success);
+  --porto-warning: var(--porto-bank-warning);
+  --porto-danger: var(--porto-bank-danger);
+  --porto-radius: var(--porto-bank-radius);
+  --porto-font: var(--porto-bank-font);
+}
+body { font-family: var(--porto-bank-font); background: var(--porto-bank-bg); color: var(--porto-bank-ink); }
+.btn-primary { background: var(--porto-bank-blue); color: #fff; border-radius: var(--porto-bank-radius); }
+.btn-primary:hover { background: var(--porto-bank-blue-light); }

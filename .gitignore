@@ -1,0 +1,4 @@
+.clasprc.json
+.clasp.json
+config/env.json
+node_modules/
