@@ -4,24 +4,522 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Porto Bank Educa — Plataforma Educacional Porto Bank</title>
+<!--
+  Porto Bank Educa v0.3.0 — SPA (HtmlService).
+  Sem bibliotecas externas. Tokens Porto Bank copiados de
+  assets/brand/brand-tokens.css (o <link> abaixo vale para a prévia local;
+  no HtmlService o CSS embutido é o que vale — ver docs/RUNBOOK.md).
+  Conteúdo completo do curso Copilot: content/courses/copilot-documentos-ia.json
+  (fonte de verdade), embutido no <script id="course-copilot-data"> abaixo.
+  Catálogo mock (MOCK_COURSES) é espelho de src/gas/CourseCatalog.gs.
+-->
 <link rel="stylesheet" href="../assets/brand/brand-tokens.css">
 <style>
-  header{display:flex;align-items:center;gap:12px;padding:16px 24px;background:#fff}
-  header img{height:48px} main{max-width:960px;margin:0 auto;padding:24px}
-  .card{background:#fff;border-radius:12px;padding:24px}
+  :root{
+    --porto-bank-blue:#0057A8; --porto-bank-blue-dark:#003E7E; --porto-bank-blue-light:#2E86D6;
+    --porto-bank-accent:#00A9A5; --porto-bank-sky:#7FC4F0; --porto-bank-ink:#12263A;
+    --porto-bank-bg:#F4F7FB; --porto-bank-success:#1B9E6B; --porto-bank-warning:#F2A900;
+    --porto-bank-danger:#D64545; --porto-bank-radius:12px;
+    --porto-bank-font:system-ui,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--porto-bank-font);background:var(--porto-bank-bg);color:var(--porto-bank-ink);line-height:1.55}
+  a{color:var(--porto-bank-blue)}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--porto-bank-blue-light);outline-offset:2px}
+  .skip-link{position:absolute;left:-9999px;top:0;background:var(--porto-bank-blue-dark);color:#fff;padding:10px 16px;z-index:10;border-radius:0 0 8px 0}
+  .skip-link:focus{left:0}
+  header.site{background:#fff;border-bottom:1px solid #dbe4ef}
+  .header-inner{max-width:1024px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--porto-bank-ink);font-weight:700;font-size:1.1rem}
+  .brand img{height:36px;width:auto}
+  nav.main{margin-left:auto}
+  nav.main ul{list-style:none;margin:0;padding:0;display:flex;gap:4px;flex-wrap:wrap}
+  nav.main a{display:block;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--porto-bank-ink);font-weight:600}
+  nav.main a[aria-current="page"]{background:var(--porto-bank-bg);color:var(--porto-bank-blue)}
+  main{max-width:1024px;margin:0 auto;padding:24px 20px 48px}
+  footer.site{border-top:1px solid #dbe4ef;background:#fff;padding:20px;text-align:center;color:#4a5a6a;font-size:.9rem}
+  h1{font-size:1.8rem;line-height:1.25;margin:.2em 0 .5em}
+  h2{font-size:1.35rem;margin-top:1.6em}
+  h3{font-size:1.1rem}
+  .hero{background:linear-gradient(135deg,var(--porto-bank-blue-dark),var(--porto-bank-blue) 60%,var(--porto-bank-blue-light));color:#fff;border-radius:var(--porto-bank-radius);padding:32px 28px;margin-bottom:24px}
+  .hero h1{margin-top:0}
+  .hero p{max-width:640px}
+  .hero .btn-primary{background:#fff;color:var(--porto-bank-blue-dark)}
+  .hero .btn-primary:hover{background:var(--porto-bank-sky)}
+  .btn{display:inline-block;border:0;border-radius:var(--porto-bank-radius);padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;text-align:center}
+  .btn-primary{background:var(--porto-bank-blue);color:#fff}
+  .btn-primary:hover{background:var(--porto-bank-blue-light)}
+  .btn-ghost{background:#fff;color:var(--porto-bank-blue);border:1px solid var(--porto-bank-blue)}
+  .btn[disabled]{opacity:.6;cursor:default}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid #dbe4ef;border-radius:var(--porto-bank-radius);padding:20px;display:flex;flex-direction:column;gap:8px}
+  .card h3{margin:0}
+  .card p{margin:0;flex:1}
+  .badge{display:inline-block;background:var(--porto-bank-bg);color:var(--porto-bank-blue-dark);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
+  .meta{color:#4a5a6a;font-size:.9rem}
+  .progress{height:10px;background:#dbe4ef;border-radius:999px;overflow:hidden}
+  .progress>span{display:block;height:100%;background:var(--porto-bank-success)}
+  .progress-label{font-size:.9rem;color:#4a5a6a}
+  .filters{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+  .filters input,.filters select{font:inherit;padding:10px 12px;border:1px solid #b9c7d6;border-radius:8px;background:#fff;min-width:200px}
+  .lesson-list{list-style:none;margin:0;padding:0}
+  .lesson-list li{border-bottom:1px solid #e6edf5;padding:10px 0;display:flex;gap:10px;align-items:baseline}
+  .lesson-list a{font-weight:600}
+  .done{color:var(--porto-bank-success);font-weight:700}
+  .prompt-box{background:#eef4fb;border:1px solid #cfe0f2;border-radius:8px;padding:12px 14px;margin:12px 0}
+  .prompt-box pre{white-space:pre-wrap;font:inherit;margin:8px 0 0}
+  .exercise{background:#fff8e6;border:1px solid #f0d48a;border-radius:8px;padding:14px 16px;margin:16px 0}
+  .objectives{padding-left:20px}
+  .breadcrumb{font-size:.9rem;color:#4a5a6a;margin-bottom:8px}
+  .lesson-nav{display:flex;justify-content:space-between;gap:12px;margin-top:32px;flex-wrap:wrap}
+  .notice{background:#eef4fb;border:1px solid #cfe0f2;border-radius:8px;padding:12px 14px;margin:16px 0;font-size:.95rem}
+  details.module{background:#fff;border:1px solid #dbe4ef;border-radius:var(--porto-bank-radius);padding:12px 16px;margin-bottom:12px}
+  details.module summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  @media (max-width:640px){
+    .hero{padding:24px 18px}
+    h1{font-size:1.5rem}
+    .header-inner{padding:12px 16px}
+    main{padding:20px 16px 40px}
+    .filters input,.filters select{flex:1}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto !important}
+  }
 </style>
 </head>
 <body>
-<header>
-  <img src="../assets/brand/porto-bank-logo.svg" alt="Porto Bank" width="160" height="32">
-  <strong>Porto Bank Educa</strong>
-</header>
-<main>
-  <div class="card">
-    <h1>Nosso cuidado investido em você — também ao aprender.</h1>
-    <p>Educação financeira Porto Bank: conta digital, cartão, Pix, investimentos, consórcio e financiamento. Catálogo, trilhas, progresso e avaliação — em breve, nesta plataforma.</p>
-    <button class="btn-primary" type="button">Ver cursos</button>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="site">
+  <div class="header-inner">
+    <a class="brand" href="#/">
+      <img src="../assets/brand/porto-bank-logo.svg" alt="Porto Bank" width="120" height="24">
+      <span>Porto Bank Educa</span>
+    </a>
+    <nav class="main" aria-label="Navegação principal">
+      <ul>
+        <li><a href="#/" data-nav="home">Home</a></li>
+        <li><a href="#/cursos" data-nav="cursos">Cursos</a></li>
+        <li><a href="#/progresso" data-nav="progresso">Meu progresso</a></li>
+      </ul>
+    </nav>
   </div>
+</header>
+<main id="conteudo">
+  <div id="app" aria-live="polite"></div>
 </main>
+<footer class="site">
+  <p>Porto Bank Educa — Nosso cuidado investido em você.</p>
+  <p>Conteúdo educacional. Nenhum dado real é usado nesta plataforma em desenvolvimento.</p>
+</footer>
+
+<script type="application/json" id="course-copilot-data">{"ativo":true,"descricao":"Aprenda a criar documentos, planilhas, apresentações, e-mails e atas com o Microsoft Copilot: prompts que funcionam, revisão humana e boas práticas de privacidade. Do primeiro prompt ao projeto final.","duracao_min":300,"id":"CUR-006","modulos":[{"aulas":[{"conteudo":["O Microsoft Copilot é um assistente de inteligência artificial integrado ao Microsoft 365. Ele lê o contexto do documento em que você está trabalhando e ajuda a criar, resumir, reescrever e analisar conteúdo — sempre dentro dos seus arquivos e com as suas instruções.","O Copilot não é um buscador: ele não traz respostas prontas da internet, e sim trabalha com o material que você fornece. Também não é um corretor automático: ele gera texto novo, sugere estruturas e executa tarefas, mas a decisão final é sempre sua.","A regra de ouro do curso é simples: a IA rascunha, você revisa. O Copilot acelera o trabalho braçal — primeira versão, resumo, formatação — e deixa para você o julgamento, o tom e a conferência dos fatos.","Boas tarefas para delegar ao Copilot: resumir um documento longo, criar a primeira versão de um texto, transformar tópicos em parágrafos, gerar uma tabela a partir de uma lista e revisar a clareza de um e-mail."],"duracao_min":15,"exemplos_prompt":[{"prompt":"Explique em 3 frases simples o que é o Microsoft Copilot e cite 2 exemplos de uso no Word.","titulo":"Primeiro contato"},{"prompt":"Liste 5 tarefas do meu dia a dia com documentos que o Copilot pode acelerar e, para cada uma, diga o que eu ainda preciso revisar.","titulo":"Mapear usos no seu dia"}],"exercicio":"Escreva em um documento 3 tarefas da sua rotina que você faria com o Copilot e, para cada uma, anote o que você revisaria antes de enviar.","id":"COP-1-1","objetivos":["Explicar o que é o Microsoft Copilot em uma frase","Diferenciar o Copilot de uma busca na internet e de um corretor automático","Identificar tarefas do dia a dia que valem a pena delegar à IA"],"titulo":"Copilot em 15 minutos: o que é, o que não é"},{"conteudo":["No Word, o Copilot aparece na faixa de opções e em um painel lateral: ele escreve, resume e reescreve o documento aberto. No Excel, ele analisa tabelas, sugere fórmulas e cria gráficos. No PowerPoint, ele monta slides a partir de um tema ou de um documento existente.","No Outlook, o Copilot resume conversas longas e escreve rascunhos de resposta no seu tom. Já o Copilot Chat (no Teams, no navegador ou no aplicativo) é o lugar para perguntas gerais, resumos de arquivos e rascunhos que depois viram documentos.","Uma regra de acesso importante: o Copilot só enxerga os arquivos que você já pode ver. Ele não revela documentos de outras pessoas nem ignora as permissões da sua organização — o que protege informações internas.","Neste curso, vamos praticar em cada aplicativo. Você não precisa decorar botões: o padrão é sempre o mesmo — abrir o Copilot, escrever um prompt claro e revisar o resultado."],"duracao_min":20,"exemplos_prompt":[{"prompt":"Quais são as diferenças entre usar o Copilot dentro do Word e usar o Copilot Chat? Responda com uma tabela comparativa.","titulo":"Descobrir o Copilot Chat"},{"prompt":"Monte um plano de 5 dias para eu praticar o Copilot, um aplicativo por dia, com uma tarefa de 15 minutos em cada dia.","titulo":"Planejar a prática"}],"exercicio":"Abra cada aplicativo do Microsoft 365 que você tem instalado e localize o botão ou o painel do Copilot. Anote onde ele está em cada um.","id":"COP-1-2","objetivos":["Localizar o botão do Copilot em cada aplicativo do Microsoft 365","Saber quando usar o Copilot dentro do aplicativo e quando usar o Copilot Chat","Entender que o Copilot respeita as permissões dos seus arquivos"],"titulo":"Onde o Copilot vive: Word, Excel, PowerPoint, Outlook e Copilot Chat"}],"descricao":"O básico para começar: o que o Copilot faz, o que ele não faz, e onde encontrá-lo dentro do Microsoft 365.","id":"M1","titulo":"O que é o Copilot e onde ele vive"},{"aulas":[{"conteudo":["Todo bom prompt tem três partes: o objetivo (o que você quer), o contexto (para quem, sobre o quê, com quais dados) e o formato (lista, tabela, e-mail, texto de 200 palavras). Sem essas três partes, a resposta vira uma loteria.","Compare: 'Escreva sobre consórcio' com 'Escreva um texto de 150 palavras explicando consórcio para um cliente que nunca ouviu falar do produto, em tom simples, terminando com 3 perguntas frequentes'. O segundo prompt dá ao Copilot tudo o que ele precisa para acertar de primeira.","Quando faltar informação, peça ao Copilot para perguntar: termine o prompt com 'Se faltar alguma informação, pergunte antes de responder'. Isso evita respostas inventadas e economiza iterações.","Guarde seus melhores prompts. Um prompt que funcionou uma vez tende a funcionar de novo — troque só o contexto e o formato."],"duracao_min":20,"exemplos_prompt":[{"prompt":"Reescreva este pedido vago — 'faça um texto sobre Pix' — como um bom prompt com objetivo, contexto e formato, e explique o que mudou.","titulo":"Pedido vago x pedido bom"},{"prompt":"Crie um modelo de prompt para resumir documentos que eu possa reutilizar, com espaços para [objetivo], [público] e [tamanho do resumo].","titulo":"Modelo reutilizável"}],"exercicio":"Pegue um pedido vago que você faria ao Copilot e reescreva-o com objetivo, contexto e formato. Compare as duas versões e anote o que melhorou.","id":"COP-2-1","objetivos":["Montar um prompt com objetivo, contexto e formato de saída","Transformar um pedido vago em um pedido específico","Pedir ao Copilot que faça perguntas quando faltar informação"],"titulo":"A estrutura de um bom prompt: objetivo, contexto, formato"},{"conteudo":["O Copilot só sabe o que você conta a ele. Se o contexto for fraco, a resposta será genérica — e, pior, ele pode preencher as lacunas com informações inventadas, as famosas 'alucinações'.","Dê insumos concretos: cole o trecho relevante, indique o arquivo de referência, informe números, datas e nomes. Quanto mais específico o insumo, mais útil e verificável a resposta.","Peça sempre a fonte quando a resposta envolver fatos: 'Cite de onde tirou cada informação e marque com [a verificar] tudo o que não estiver no material que eu enviei'.","Nunca cole no prompt dados sensíveis que não deveriam sair do seu controle: senhas, CPF, dados bancários completos e informações pessoais de terceiros. Contexto bom é contexto necessário — nada além disso."],"duracao_min":20,"exemplos_prompt":[{"prompt":"Resuma o documento anexo em 5 tópicos. Cite a página ou seção de onde tirou cada informação e marque com [a verificar] qualquer dado que não esteja no documento.","titulo":"Resumo com fonte"},{"prompt":"Com base apenas no texto que vou colar abaixo, liste os prazos mencionados. Não invente prazos: se não houver nenhum, responda 'nenhum prazo encontrado'.","titulo":"Sem inventar dados"}],"exercicio":"Escolha um documento seu e peça um resumo ao Copilot de duas formas: sem nenhum contexto e com o trecho relevante colado no prompt. Compare os resultados.","id":"COP-2-2","objetivos":["Escolher quais informações incluir no prompt e quais deixar de fora","Usar arquivos e trechos como referência para a resposta","Evitar que o Copilot invente dados que não existem"],"titulo":"Contexto é tudo: como dar bons insumos ao Copilot"},{"conteudo":["A primeira resposta do Copilot raramente é a final — e tudo bem. Iterar é parte do trabalho: peça ajustes pontuais como 'deixe mais curto', 'use um tom mais formal' ou 'troque a introdução, mantendo o restante'.","Quando estiver em dúvida entre abordagens, peça alternativas: 'Gere 3 versões da introdução: uma direta, uma com exemplo e uma com pergunta'. Comparar versões é mais rápido do que tentar acertar de primeira.","Corrija o Copilot quando ele errar: 'O segundo parágrafo está errado: o valor correto é R$ 1.200, não R$ 12.000. Corrija e reescreva o parágrafo'. A correção ensina o contexto da conversa — e fica registrada no documento.","Saiba quando parar: se depois de três iterações o texto ainda não está bom, edite você mesmo. O Copilot entrega o rascunho; o acabamento fino é seu."],"duracao_min":15,"exemplos_prompt":[{"prompt":"Reescreva o texto abaixo em tom mais formal, mantendo as mesmas informações e o mesmo tamanho. Texto: [cole o texto]","titulo":"Ajuste de tom"},{"prompt":"Gere 3 versões do título deste documento: uma direta, uma com pergunta e uma com benefício. Documento: [cole o título ou o tema]","titulo":"Três alternativas"}],"exercicio":"Peça ao Copilot um texto curto e faça 3 iterações: encurtar, mudar o tom e pedir uma versão alternativa do primeiro parágrafo.","id":"COP-2-3","objetivos":["Refinar uma resposta com pedidos de ajuste em vez de recomeçar do zero","Pedir versões alternativas para comparar tons e formatos","Saber quando parar de iterar e assumir a edição final"],"titulo":"Iterar sem medo: refinar, corrigir e pedir alternativas"}],"descricao":"A habilidade central do curso: pedir bem para receber bem. Estrutura, contexto e iteração.","id":"M2","titulo":"Prompts que funcionam"},{"aulas":[{"conteudo":["No Word, abra o Copilot e descreva o documento que você precisa: o tipo (carta, relatório, proposta), o público, o tamanho e os pontos que não podem faltar. O Copilot gera um rascunho estruturado com títulos e parágrafos.","Peça a estrutura antes do texto final: 'Monte primeiro o sumário deste relatório com 5 seções e uma frase sobre cada uma'. Aprovar a estrutura antes evita reescrever um documento inteiro.","Se você já tem tópicos soltos, cole-os e peça: 'Transforme estes tópicos em um texto corrido de 300 palavras, em tom profissional'. O Copilot organiza, conecta e dá fluidez ao material.","Lembre-se: o rascunho é um ponto de partida. Leia tudo, ajuste os trechos que não soam como você e confira números, datas e nomes antes de compartilhar."],"duracao_min":25,"exemplos_prompt":[{"prompt":"Escreva uma carta de apresentação de 200 palavras para uma vaga de atendente, destacando experiência com atendimento ao público e organização. Tom profissional e simpático.","titulo":"Carta de apresentação"},{"prompt":"Monte o sumário de um relatório sobre educação financeira para iniciantes, com 5 seções e uma frase descrevendo cada seção.","titulo":"Sumário antes do texto"},{"prompt":"Transforme estes tópicos em um texto corrido de 300 palavras, em tom simples, para um cliente leigo: [cole os tópicos]","titulo":"Tópicos viram texto"}],"exercicio":"Crie no Word um documento de uma página sobre um tema à sua escolha, usando um único prompt com objetivo, contexto e formato. Depois revise o rascunho e marque o que você mudou.","id":"COP-3-1","objetivos":["Gerar a primeira versão de um documento a partir de um prompt","Pedir estrutura com títulos, tópicos e tabelas","Transformar tópicos soltos em texto corrido"],"titulo":"Criar um documento do zero com um prompt"},{"conteudo":["Resumir é um dos usos mais seguros do Copilot: peça 'Resuma este documento em 5 tópicos, mantendo os números e prazos exatamente como estão'. O resumo acelera a leitura sem trocar o conteúdo.","Para reescrever, diga para quem e em qual tom: 'Reescreva este comunicado para clientes idosos, em linguagem simples, frases curtas e sem jargão'. O conteúdo continua o mesmo; a forma muda para o público.","Para extrair informações, seja direto: 'Liste todos os prazos, valores e responsáveis mencionados neste documento em uma tabela'. Conferir uma tabela é muito mais rápido do que reler dez páginas.","Atenção: resumo não substitui leitura quando o documento é um contrato ou envolve valores. Use o resumo para decidir o que ler com calma — e leia com calma o que importa."],"duracao_min":20,"exemplos_prompt":[{"prompt":"Resuma o documento anexo em 5 tópicos, mantendo números, datas e prazos exatamente como estão. Não acrescente informações.","titulo":"Resumo fiel"},{"prompt":"Reescreva o texto abaixo para um cliente que nunca usou internet banking, em linguagem simples e frases curtas. Texto: [cole o texto]","titulo":"Reescrever para outro público"},{"prompt":"Liste em uma tabela todos os prazos, valores e responsáveis mencionados no documento anexo. Se não houver algum deles, escreva 'não informado'.","titulo":"Extrair dados"}],"exercicio":"Pegue um texto longo que você já tenha e peça ao Copilot um resumo em 5 tópicos e uma versão reescrita para outro público. Compare os dois resultados.","id":"COP-3-2","objetivos":["Resumir documentos longos em tópicos ou parágrafos","Reescrever um texto para outro público ou outro tom","Extrair prazos, valores e responsáveis de um documento"],"titulo":"Resumir e reescrever textos longos"},{"conteudo":["Depois do conteúdo pronto, use o Copilot para a forma: 'Organize este documento com títulos, subtítulos e uma tabela no final com os pontos principais'. Estrutura clara vale tanto quanto texto bom.","Peça uma revisão de clareza: 'Revise este texto e aponte frases confusas, repetições e erros de gramática, sugerindo a correção de cada um'. Você decide o que aceitar — o Copilot sugere, você aprova.","Antes de enviar, faça a checagem final em três perguntas: os números e datas estão certos? O tom combina com quem vai ler? O documento diz o que eu queria dizer? Se alguma resposta for não, ajuste antes de enviar.","Salve uma versão final e, se for um documento importante, peça para outra pessoa ler. Nenhuma IA substitui um segundo par de olhos em um documento que vai para fora."],"duracao_min":20,"exemplos_prompt":[{"prompt":"Revise o documento anexo e liste as frases confusas, repetições e erros de gramática, sugerindo a correção de cada um sem alterar o conteúdo.","titulo":"Revisão de clareza"},{"prompt":"Faça uma checagem final deste documento: confira se os números e datas são consistentes, se há informações contraditórias e se o tom é adequado para um cliente. Liste o que precisa de ajuste.","titulo":"Checagem final"}],"exercicio":"Pegue um documento seu já pronto e peça ao Copilot uma revisão de clareza. Aplique as sugestões que fizerem sentido e anote as que você recusou — e por quê.","id":"COP-3-3","objetivos":["Pedir ao Copilot ajustes de formatação e estrutura","Revisar clareza, gramática e consistência do documento","Fazer a checagem final antes de enviar ou imprimir"],"titulo":"Formatar, revisar e deixar pronto para enviar"}],"descricao":"Criar, resumir, reescrever e formatar documentos no Word — o coração do curso.","id":"M3","titulo":"Documentos no Word com Copilot"},{"aulas":[{"conteudo":["No Excel, você não precisa decorar fórmulas: descreva o cálculo em palavras — 'Some os gastos de janeiro a março por categoria' — e o Copilot sugere a fórmula e explica o que ela faz. Confira o resultado antes de confiar.","Para analisar uma tabela, peça um resumo executivo: 'Analise esta tabela de gastos e diga as 3 maiores categorias, a média mensal e qualquer variação estranha'. O Copilot destaca padrões que passam despercebidos no olhar rápido.","Gráficos também saem por prompt: 'Crie um gráfico de barras com os gastos por categoria e destaque a maior'. O gráfico certo depende da pergunta — peça ao Copilot para sugerir o tipo quando estiver em dúvida.","Cuidado com os dados: o Copilot trabalha com a planilha que você abriu. Confira fórmulas em células de valor — um erro de referência se espalha rápido — e nunca cole dados sensíveis de terceiros em planilhas compartilhadas."],"duracao_min":25,"exemplos_prompt":[{"prompt":"Crie uma fórmula que some os valores da coluna B apenas quando a coluna A for 'Alimentação' e explique o que cada parte da fórmula faz.","titulo":"Fórmula em palavras"},{"prompt":"Analise esta tabela de gastos mensais e responda: quais são as 3 maiores categorias, qual é a média mensal e houve alguma variação estranha entre os meses?","titulo":"Análise da tabela"},{"prompt":"Sugira o melhor tipo de gráfico para comparar meus gastos por categoria ao longo de 6 meses e crie o gráfico com esses dados.","titulo":"Gráfico certo"}],"exercicio":"Monte uma planilha pequena com seus gastos fictícios de 3 meses por categoria e peça ao Copilot: uma fórmula de total por categoria, a análise dos 3 maiores gastos e um gráfico.","id":"COP-4-1","objetivos":["Pedir fórmulas ao Copilot descrevendo o cálculo em palavras","Analisar uma tabela: totais, médias e destaques","Gerar gráficos e resumos a partir dos dados"],"titulo":"Excel com Copilot: fórmulas, análises e gráficos"},{"conteudo":["No PowerPoint, o Copilot monta a apresentação a partir de um tema ou de um documento: 'Crie uma apresentação de 6 slides sobre educação financeira para iniciantes, com título, 3 tópicos por slide e uma conclusão'. A estrutura vem pronta; o acabamento é seu.","Slides bons têm pouco texto: peça 'texto enxuto, no máximo 3 tópicos por slide' e deixe os detalhes para a sua fala. Se o slide ficou cheio, peça para resumir: 'Reduza este slide para 3 tópicos curtos'.","Você pode transformar um documento em apresentação: 'Crie slides a partir deste documento, um slide por seção, mantendo os números principais'. É a forma mais rápida de reaproveitar material que já existe.","Antes de apresentar, revise cada slide com o olhar do público: o título diz o ponto principal? Os números estão certos? Há texto demais? Ajuste, ensaie e só então apresente."],"duracao_min":25,"exemplos_prompt":[{"prompt":"Crie uma apresentação de 6 slides sobre educação financeira para iniciantes: título, 3 tópicos curtos por slide e uma conclusão com um próximo passo.","titulo":"Apresentação do zero"},{"prompt":"Crie slides a partir do documento anexo, um slide por seção, mantendo os números principais e usando no máximo 3 tópicos por slide.","titulo":"Documento vira slides"},{"prompt":"Reduza o texto deste slide para 3 tópicos curtos, mantendo a ideia principal e os números. Slide: [cole o texto do slide]","titulo":"Enxugar slide"}],"exercicio":"Crie uma apresentação de 5 slides sobre um tema que você domina, usando um único prompt. Depois enxugue os slides para no máximo 3 tópicos cada um.","id":"COP-4-2","objetivos":["Gerar uma apresentação a partir de um tema ou documento","Pedir slides com estrutura, imagem sugerida e texto enxuto","Revisar e ajustar a apresentação para o público certo"],"titulo":"PowerPoint com Copilot: da ideia ao slide"}],"descricao":"Do dado bruto à decisão: fórmulas, análises e gráficos no Excel, e slides prontos no PowerPoint.","id":"M4","titulo":"Planilhas e apresentações"},{"aulas":[{"conteudo":["No Outlook, o Copilot escreve o rascunho e você dá o tom: 'Responda dizendo que recebi o documento, que vou analisar até sexta-feira e que retorno com dúvidas, em tom cordial'. O rascunho sai pronto para revisar e enviar.","Conversas longas viram resumo em segundos: 'Resuma esta conversa de e-mails em 5 tópicos, destacando o que foi decidido e o que está pendente'. Você entra no assunto sem reler 20 mensagens.","Para e-mails difíceis — um pedido delicado, uma cobrança, um 'não' educado — peça versões: 'Escreva 2 versões deste e-mail: uma direta e uma mais suave'. Escolher entre versões é mais fácil do que escrever do zero sob pressão.","Regra de ouro do e-mail: nunca envie sem reler. O Copilot pode trocar um nome, um prazo ou um valor — e o e-mail enviado não tem botão de desfazer na reputação."],"duracao_min":20,"exemplos_prompt":[{"prompt":"Escreva um rascunho de resposta dizendo que recebi o documento, que vou analisar até sexta-feira e que retorno com dúvidas. Tom cordial e profissional, no máximo 5 linhas.","titulo":"Rascunho com tom"},{"prompt":"Resuma esta conversa de e-mails em 5 tópicos, destacando o que já foi decidido e o que ainda está pendente, com os responsáveis de cada item.","titulo":"Resumo da conversa"},{"prompt":"Escreva 2 versões deste e-mail: uma direta e uma mais suave. Contexto: preciso adiar uma entrega em 3 dias. [descreva a situação]","titulo":"Duas versões"}],"exercicio":"Escolha um e-mail que você precisa responder e peça ao Copilot um rascunho. Revise o tom, confira nomes e prazos e só então envie.","id":"COP-5-1","objetivos":["Gerar rascunhos de resposta no tom certo","Resumir conversas longas de e-mail","Ajustar e-mails antes de enviar sem perder o seu jeito"],"titulo":"Outlook com Copilot: rascunhos e resumos de conversas"},{"conteudo":["Ata boa tem estrutura fixa: data, participantes, decisões, responsáveis e prazos. Peça ao Copilot: 'Transforme estas anotações em uma ata com essas 5 seções, em tópicos curtos'. A estrutura fixa facilita encontrar qualquer informação depois.","Se a reunião foi gravada ou transcrita, o Copilot resume: 'Resuma esta transcrição em decisões, responsáveis e prazos, em uma tabela'. A tabela vira o acompanhamento da semana.","Crie um modelo de ata uma vez e reutilize sempre: 'Crie um modelo de ata com as seções data, participantes, pauta, decisões, responsáveis e prazos, e próximos passos'. Padronizar economiza tempo em toda reunião futura.","Depois da ata pronta, envie aos participantes e guarde no lugar combinado. Ata que ninguém lê é tempo perdido — o resumo executivo no início do e-mail resolve isso."],"duracao_min":20,"exemplos_prompt":[{"prompt":"Transforme estas anotações em uma ata com as seções: data, participantes, decisões, responsáveis e prazos. Use tópicos curtos. Anotações: [cole as anotações]","titulo":"Anotações viram ata"},{"prompt":"A partir desta transcrição de reunião, monte uma tabela com decisão, responsável e prazo de cada item. Transcrição: [cole o texto]","titulo":"Tabela de acompanhamento"},{"prompt":"Crie um modelo de ata reutilizável com as seções data, participantes, pauta, decisões, responsáveis, prazos e próximos passos, com um exemplo preenchido em cada seção.","titulo":"Modelo reutilizável"}],"exercicio":"Pegue as anotações da sua última reunião (ou invente um cenário) e gere uma ata completa com o Copilot, incluindo a tabela de responsáveis e prazos.","id":"COP-5-2","objetivos":["Transformar anotações soltas em uma ata estruturada","Extrair decisões, responsáveis e prazos de uma reunião","Criar um modelo de ata reutilizável"],"titulo":"Atas de reunião em minutos, sem digitar tudo"}],"descricao":"Comunicação escrita sem começar do zero: rascunhos, resumos de conversas e atas de reunião.","id":"M5","titulo":"E-mails e atas"},{"aulas":[{"conteudo":["O projeto final junta tudo o que você aprendeu: você vai montar um kit de documentos para um cenário real — por exemplo, organizar as finanças da família ou apresentar um projeto no trabalho — usando Word, Excel, PowerPoint e Outlook.","O kit tem 4 peças: um documento no Word explicando o plano, uma planilha no Excel com os números, uma apresentação no PowerPoint resumindo a proposta e um e-mail no Outlook apresentando o kit. Cada peça nasce de um prompt com objetivo, contexto e formato.","Trabalhe peça por peça e revise cada uma antes de passar para a próxima. No fim, faça a revisão do conjunto: os números do Word batem com os da planilha? Os slides dizem o mesmo que o documento? O e-mail apresenta o kit sem prometer o que ele não entrega?","Entregue o kit e peça um retorno: o que ficou claro, o que faltou, o que poderia melhorar. O retorno de uma pessoa real vale mais do que qualquer avaliação automática."],"duracao_min":40,"exemplos_prompt":[{"prompt":"Monte um plano para criar um kit de documentos sobre [tema à sua escolha] com 4 peças: documento no Word, planilha no Excel, apresentação no PowerPoint e e-mail no Outlook. Para cada peça, escreva o prompt que eu devo usar.","titulo":"Planejar o kit"},{"prompt":"Faça uma revisão do conjunto destes documentos: confira se os números são consistentes entre eles, se o tom é o mesmo e se falta alguma informação. Liste os ajustes necessários. [anexe os documentos]","titulo":"Revisão do conjunto"}],"exercicio":"Monte o seu kit de 4 peças sobre um tema real da sua vida ou do seu trabalho. Revise cada peça, confira a consistência entre elas e apresente o kit a alguém para receber retorno.","id":"COP-6-1","objetivos":["Produzir um kit completo de documentos usando o Copilot","Aplicar prompts com objetivo, contexto e formato em cada peça","Revisar o kit inteiro antes de entregar"],"titulo":"Projeto final: um kit de documentos com IA"},{"conteudo":["A primeira regra de privacidade é simples: não cole no Copilot o que você não mostraria a um colega. Senhas, CPF, dados bancários completos, informações de saúde e dados pessoais de terceiros ficam fora dos prompts — sempre.","A segunda regra é a revisão humana: tudo o que o Copilot gera precisa passar pelos seus olhos antes de ir para fora. Confira números, datas, nomes e afirmações — a IA escreve com segurança até quando está errada.","A terceira regra é a fonte: quando o conteúdo envolve fatos, peça a fonte e confira. Se o Copilot não indicar a fonte, trate a informação como rascunho, não como verdade.","Feche o curso com um checklist pessoal: objetivo, contexto e formato no prompt; dados sensíveis fora; revisão antes de enviar; fonte conferida quando há fatos. Com esse checklist, o Copilot vira um hábito seguro — e não um risco."],"duracao_min":15,"exemplos_prompt":[{"prompt":"Crie um checklist de boas práticas para usar o Copilot no dia a dia, com 8 itens curtos, cobrindo prompts, privacidade e revisão.","titulo":"Checklist pessoal"},{"prompt":"Revise este prompt e aponte qualquer dado sensível que não deveria estar nele, sugerindo como reescrever sem perder o contexto. Prompt: [cole o prompt]","titulo":"Revisão de segurança"}],"exercicio":"Escreva o seu checklist pessoal de 8 itens para usar o Copilot com segurança e cole-o em um lugar visível, perto do seu computador.","id":"COP-6-2","objetivos":["Saber o que nunca deve ir para um prompt","Revisar todo conteúdo gerado antes de usar","Adotar um checklist de boas práticas para o dia a dia"],"titulo":"Privacidade, revisão humana e boas práticas"}],"descricao":"Juntar tudo em um projeto real e fechar com as regras que protegem você e os seus dados.","id":"M6","titulo":"Projeto final e boas práticas"}],"nivel":"Iniciante","o_que_voce_vai_aprender":["Escrever prompts claros com objetivo, contexto e formato","Criar, resumir, reescrever e formatar documentos no Word com o Copilot","Analisar planilhas e montar apresentações no Excel e no PowerPoint","Redigir e-mails e atas no Outlook com ajuda da IA","Revisar o que a IA gera e proteger dados sensíveis"],"publico":"Qualquer pessoa que cria documentos, planilhas, apresentações e e-mails no Microsoft 365 e quer ganhar tempo sem perder qualidade.","titulo":"Documentos com IA — Microsoft Copilot","trilha":"Produtividade"}</script>
+<script>
+'use strict';
+/* =====================================================================
+   Porto Bank Educa — SPA v0.3.0
+   Rotas por hash: #/ (home) · #/cursos · #/curso/:id · #/aula/:curso/:aula
+   · #/progresso. Dados: google.script.run quando disponível (Apps Script),
+   com fallback para os dados embutidos e localStorage (modo demonstração).
+   ===================================================================== */
+
+/* Catálogo embutido — espelho de src/gas/CourseCatalog.gs (manter sincronizado). */
+var MOCK_COURSES = [
+  { id: 'CUR-001', titulo: 'Conta Digital Porto Bank — Primeiros Passos',
+    descricao: 'Abra e use sua conta digital Porto Bank: cadastro, primeiro acesso, extrato, limites e segurança no dia a dia.',
+    trilha: 'Conta Digital', duracao_min: 60, modulos: [
+      { id: 'M1', titulo: 'Abrindo sua conta', aulas: [
+        { id: 'CUR-001-M1-A1', titulo: 'O que é a conta digital Porto Bank', duracao_min: 15, resumo: 'O que a conta oferece e para quem ela foi feita.', exercicio: 'Liste 3 situações do seu dia a dia em que a conta digital resolve.' },
+        { id: 'CUR-001-M1-A2', titulo: 'Cadastro e primeiro acesso', duracao_min: 20, resumo: 'Passo a passo do cadastro, documentos e ativação do app.', exercicio: 'Anote cada etapa do cadastro e o documento pedido em cada uma.' } ] },
+      { id: 'M2', titulo: 'Usando a conta no dia a dia', aulas: [
+        { id: 'CUR-001-M2-A1', titulo: 'Extrato, limites e transferências', duracao_min: 15, resumo: 'Como acompanhar o extrato, ajustar limites e fazer transferências.', exercicio: 'Simule a leitura de um extrato e identifique 3 lançamentos.' },
+        { id: 'CUR-001-M2-A2', titulo: 'Segurança: senhas e golpes comuns', duracao_min: 10, resumo: 'Senhas fortes, autenticação e os golpes mais comuns contra correntistas.', exercicio: 'Escreva como você reagiria a uma mensagem pedindo sua senha.' } ] } ] },
+  { id: 'CUR-002', titulo: 'Cartão e Pix com Segurança',
+    descricao: 'Use o cartão Porto Bank e o Pix com confiança: limites, chaves, QR Code e como se proteger de fraudes.',
+    trilha: 'Pagamentos', duracao_min: 45, modulos: [
+      { id: 'M1', titulo: 'Cartão sem susto', aulas: [
+        { id: 'CUR-002-M1-A1', titulo: 'Limite, fatura e parcelamento', duracao_min: 15, resumo: 'Como o limite funciona, como ler a fatura e quando parcelar vale a pena.', exercicio: 'Calcule o custo de parcelar uma compra fictícia de R$ 900 em 3 vezes.' },
+        { id: 'CUR-002-M1-A2', titulo: 'Cartão virtual e compras online', duracao_min: 10, resumo: 'Cartão virtual, compras seguras e o que fazer se perder o cartão.', exercicio: 'Liste 3 cuidados antes de pagar com cartão em um site novo.' } ] },
+      { id: 'M2', titulo: 'Pix no dia a dia', aulas: [
+        { id: 'CUR-002-M2-A1', titulo: 'Chaves Pix e QR Code', duracao_min: 10, resumo: 'Tipos de chave, QR Code e como pagar e receber com Pix.', exercicio: 'Descreva como você pagaria uma conta usando QR Code.' },
+        { id: 'CUR-002-M2-A2', titulo: 'Golpes de Pix e como se proteger', duracao_min: 10, resumo: 'Os golpes mais comuns no Pix e a regra de ouro: confirmar antes de enviar.', exercicio: 'Escreva 3 sinais de alerta em uma mensagem pedindo Pix.' } ] } ] },
+  { id: 'CUR-003', titulo: 'Investimentos para Começar',
+    descricao: 'Primeiros passos para investir: reserva de emergência, renda fixa, perfil de investidor e metas de longo prazo.',
+    trilha: 'Investimentos', duracao_min: 90, modulos: [
+      { id: 'M1', titulo: 'Antes de investir', aulas: [
+        { id: 'CUR-003-M1-A1', titulo: 'Reserva de emergência primeiro', duracao_min: 20, resumo: 'Por que a reserva vem antes de qualquer investimento e como montar a sua.', exercicio: 'Calcule sua reserva ideal com 6 meses das suas despesas.' },
+        { id: 'CUR-003-M1-A2', titulo: 'Seu perfil de investidor', duracao_min: 15, resumo: 'Conservador, moderado ou arrojado: como descobrir o seu perfil.', exercicio: 'Responda: o que você faria se seu investimento caísse 10% em um mês?' } ] },
+      { id: 'M2', titulo: 'Primeiros investimentos', aulas: [
+        { id: 'CUR-003-M2-A1', titulo: 'Renda fixa: Tesouro, CDB e poupança', duracao_min: 25, resumo: 'As opções mais simples para começar e como comparar rentabilidade.', exercicio: 'Compare a rentabilidade de dois produtos fictícios em 1 ano.' },
+        { id: 'CUR-003-M2-A2', titulo: 'Metas de longo prazo', duracao_min: 30, resumo: 'Como definir metas, aportes mensais e acompanhar a evolução.', exercicio: 'Defina uma meta de 1 ano e o aporte mensal necessário.' } ] } ] },
+  { id: 'CUR-004', titulo: 'Consórcio: Planejar a Conquista',
+    descricao: 'Entenda como funciona o consórcio Porto Bank: grupos, contemplação, lances e como planejar a conquista do seu bem.',
+    trilha: 'Consórcio', duracao_min: 60, modulos: [
+      { id: 'M1', titulo: 'Como o consórcio funciona', aulas: [
+        { id: 'CUR-004-M1-A1', titulo: 'Grupos, cotas e contemplação', duracao_min: 20, resumo: 'O que é um grupo de consórcio, como funciona a contemplação por sorteio e lance.', exercicio: 'Explique com suas palavras a diferença entre sorteio e lance.' },
+        { id: 'CUR-004-M1-A2', titulo: 'Taxas e custos do consórcio', duracao_min: 15, resumo: 'Taxa de administração, fundo de reserva e o custo total do plano.', exercicio: 'Compare o custo total de dois planos fictícios.' } ] },
+      { id: 'M2', titulo: 'Planejando a conquista', aulas: [
+        { id: 'CUR-004-M2-A1', titulo: 'Escolhendo o plano certo', duracao_min: 15, resumo: 'Prazo, parcela e valor da carta de crédito: como equilibrar os três.', exercicio: 'Escolha um plano fictício para um bem de R$ 60.000 e justifique.' },
+        { id: 'CUR-004-M2-A2', titulo: 'Depois da contemplação', duracao_min: 10, resumo: 'O que acontece após a contemplação e como usar a carta de crédito.', exercicio: 'Liste os documentos que você juntaria após ser contemplado.' } ] } ] },
+  { id: 'CUR-005', titulo: 'Financiamento sem Susto',
+    descricao: 'Financie com clareza: juros, CET, parcelas, entrada e como saber se o financiamento cabe no seu bolso.',
+    trilha: 'Crédito', duracao_min: 75, modulos: [
+      { id: 'M1', titulo: 'Entendendo o financiamento', aulas: [
+        { id: 'CUR-005-M1-A1', titulo: 'Juros, CET e custo total', duracao_min: 25, resumo: 'O que é o CET e por que ele importa mais do que a taxa anunciada.', exercicio: 'Compare dois financiamentos fictícios pelo CET, não pela parcela.' },
+        { id: 'CUR-005-M1-A2', titulo: 'Entrada e prazo: o equilíbrio', duracao_min: 20, resumo: 'Como a entrada e o prazo mudam a parcela e o custo total.', exercicio: 'Simule o mesmo financiamento com 2 prazos diferentes e compare.' } ] },
+      { id: 'M2', titulo: 'Cabe no seu bolso?', aulas: [
+        { id: 'CUR-005-M2-A1', titulo: 'Comprometimento de renda', duracao_min: 15, resumo: 'Quanto da sua renda pode ir para parcelas sem apertar o orçamento.', exercicio: 'Calcule o percentual da sua renda que uma parcela fictícia comprometeria.' },
+        { id: 'CUR-005-M2-A2', titulo: 'Antes de assinar: o checklist', duracao_min: 15, resumo: 'O checklist final antes de assinar qualquer contrato de financiamento.', exercicio: 'Monte seu checklist pessoal com 5 itens antes de assinar.' } ] } ] },
+  { id: 'CUR-006', titulo: 'Documentos com IA — Microsoft Copilot',
+    descricao: 'Aprenda a criar documentos, planilhas, apresentações, e-mails e atas com o Microsoft Copilot: prompts que funcionam, revisão humana e boas práticas de privacidade.',
+    trilha: 'Produtividade', duracao_min: 300, modulos: [
+      { id: 'M1', titulo: 'O que é o Copilot e onde ele vive', aulas: [
+        { id: 'COP-1-1', titulo: 'Copilot em 15 minutos: o que é, o que não é', duracao_min: 15, resumo: 'O que o Copilot faz, o que ele não faz e a regra de ouro: a IA rascunha, você revisa.', exercicio: 'Escreva 3 tarefas da sua rotina que você faria com o Copilot e o que revisaria em cada uma.' },
+        { id: 'COP-1-2', titulo: 'Onde o Copilot vive: Word, Excel, PowerPoint, Outlook e Copilot Chat', duracao_min: 20, resumo: 'Onde encontrar o Copilot em cada aplicativo e quando usar o Copilot Chat.', exercicio: 'Localize o botão do Copilot em cada aplicativo do Microsoft 365.' } ] },
+      { id: 'M2', titulo: 'Prompts que funcionam', aulas: [
+        { id: 'COP-2-1', titulo: 'A estrutura de um bom prompt: objetivo, contexto, formato', duracao_min: 20, resumo: 'As três partes de todo bom prompt e como transformar um pedido vago em específico.', exercicio: 'Reescreva um pedido vago com objetivo, contexto e formato.' },
+        { id: 'COP-2-2', titulo: 'Contexto é tudo: como dar bons insumos ao Copilot', duracao_min: 20, resumo: 'Quais informações incluir no prompt, como usar referências e o que nunca colar.', exercicio: 'Peça um resumo ao Copilot com e sem contexto e compare os resultados.' },
+        { id: 'COP-2-3', titulo: 'Iterar sem medo: refinar, corrigir e pedir alternativas', duracao_min: 15, resumo: 'Como refinar respostas, pedir alternativas e saber quando parar de iterar.', exercicio: 'Faça 3 iterações em um texto: encurtar, mudar o tom e pedir uma alternativa.' } ] },
+      { id: 'M3', titulo: 'Documentos no Word com Copilot', aulas: [
+        { id: 'COP-3-1', titulo: 'Criar um documento do zero com um prompt', duracao_min: 25, resumo: 'Gerar a primeira versão, pedir a estrutura antes do texto e transformar tópicos em texto.', exercicio: 'Crie um documento de uma página com um único prompt e revise o rascunho.' },
+        { id: 'COP-3-2', titulo: 'Resumir e reescrever textos longos', duracao_min: 20, resumo: 'Resumos fiéis, reescrita para outro público e extração de dados em tabela.', exercicio: 'Peça um resumo e uma reescrita de um texto longo que você já tenha.' },
+        { id: 'COP-3-3', titulo: 'Formatar, revisar e deixar pronto para enviar', duracao_min: 20, resumo: 'Estrutura, revisão de clareza e a checagem final antes de enviar.', exercicio: 'Peça uma revisão de clareza de um documento seu e aplique as sugestões.' } ] },
+      { id: 'M4', titulo: 'Planilhas e apresentações', aulas: [
+        { id: 'COP-4-1', titulo: 'Excel com Copilot: fórmulas, análises e gráficos', duracao_min: 25, resumo: 'Fórmulas em palavras, análise de tabelas e gráficos a partir dos dados.', exercicio: 'Monte uma planilha de gastos fictícios e peça fórmula, análise e gráfico.' },
+        { id: 'COP-4-2', titulo: 'PowerPoint com Copilot: da ideia ao slide', duracao_min: 25, resumo: 'Gerar apresentações do zero ou a partir de um documento, com texto enxuto.', exercicio: 'Crie uma apresentação de 5 slides e enxugue cada um para 3 tópicos.' } ] },
+      { id: 'M5', titulo: 'E-mails e atas', aulas: [
+        { id: 'COP-5-1', titulo: 'Outlook com Copilot: rascunhos e resumos de conversas', duracao_min: 20, resumo: 'Rascunhos no tom certo, resumo de conversas longas e versões de e-mails difíceis.', exercicio: 'Peça um rascunho de resposta a um e-mail real e revise antes de enviar.' },
+        { id: 'COP-5-2', titulo: 'Atas de reunião em minutos, sem digitar tudo', duracao_min: 20, resumo: 'De anotações soltas à ata estruturada, com tabela de responsáveis e prazos.', exercicio: 'Gere uma ata completa a partir das anotações da sua última reunião.' } ] },
+      { id: 'M6', titulo: 'Projeto final e boas práticas', aulas: [
+        { id: 'COP-6-1', titulo: 'Projeto final: um kit de documentos com IA', duracao_min: 40, resumo: 'Monte um kit com documento, planilha, apresentação e e-mail sobre um tema real.', exercicio: 'Monte seu kit de 4 peças, revise a consistência e apresente a alguém.' },
+        { id: 'COP-6-2', titulo: 'Privacidade, revisão humana e boas práticas', duracao_min: 15, resumo: 'O que nunca vai para um prompt, revisão humana e o checklist de boas práticas.', exercicio: 'Escreva seu checklist pessoal de 8 itens para usar o Copilot com segurança.' } ] } ] }
+];
+
+/* Conteúdo completo do curso Copilot (fonte: content/courses/copilot-documentos-ia.json). */
+var COPILOT_COURSE = JSON.parse(document.getElementById('course-copilot-data').textContent);
+
+/* Matrícula de demonstração usada fora do GAS; no Apps Script, o aluno real
+   vem da sessão (a matrícula é criada por `matricular` — Fase 1/2). */
+var MATRICULA_DEMO = 'MAT-DEMO';
+var PROGRESS_KEY = 'porto-bank-edu-progresso-v1';
+var COURSES = MOCK_COURSES;
+var serverAvailable = false;
+
+/* ---------- utilidades ---------- */
+function esc(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch (e) { return {}; }
+}
+function saveProgress(p) {
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch (e) { /* sem armazenamento: o progresso vive só na sessão */ }
+}
+var progress = loadProgress();
+function allLessons(course) {
+  var out = [];
+  course.modulos.forEach(function (m) {
+    m.aulas.forEach(function (a) { out.push({ modulo: m, aula: a }); });
+  });
+  return out;
+}
+function totalLessons() {
+  return COURSES.reduce(function (n, c) { return n + allLessons(c).length; }, 0);
+}
+function completedCount() {
+  return Object.keys(progress).filter(function (id) { return progress[id] && progress[id].concluida; }).length;
+}
+function courseProgress(course) {
+  var lessons = allLessons(course);
+  var done = lessons.filter(function (l) { return progress[l.aula.id] && progress[l.aula.id].concluida; }).length;
+  return { done: done, total: lessons.length, pct: lessons.length ? Math.round(done / lessons.length * 100) : 0 };
+}
+function findCourse(id) {
+  var found = null;
+  COURSES.forEach(function (c) { if (c.id === id) found = c; });
+  return found;
+}
+function findCopilotLesson(aulaId) {
+  var found = null;
+  COPILOT_COURSE.modulos.forEach(function (m) {
+    m.aulas.forEach(function (a) { if (a.id === aulaId) found = { modulo: m, aula: a }; });
+  });
+  return found;
+}
+function firstIncompleteLesson() {
+  for (var i = 0; i < COURSES.length; i++) {
+    var lessons = allLessons(COURSES[i]);
+    for (var j = 0; j < lessons.length; j++) {
+      if (!progress[lessons[j].aula.id] || !progress[lessons[j].aula.id].concluida) {
+        return { course: COURSES[i], aula: lessons[j].aula };
+      }
+    }
+  }
+  return null;
+}
+
+/* ---------- ponte com o Apps Script (com fallback) ---------- */
+function api(fnName, arg) {
+  return new Promise(function (resolve) {
+    if (window.google && google.script && google.script.run && google.script.run[fnName]) {
+      try {
+        google.script.run
+          .withSuccessHandler(function (res) { resolve(res); })
+          .withFailureHandler(function () { resolve(null); })[fnName](arg);
+      } catch (e) { resolve(null); }
+    } else {
+      resolve(null);
+    }
+  });
+}
+function syncFromServer() {
+  api('listCursos').then(function (res) {
+    if (res && res.success && res.data && Array.isArray(res.data.cursos) && res.data.cursos.length) {
+      COURSES = res.data.cursos;
+      serverAvailable = true;
+      render();
+    }
+  });
+  api('getProgresso', { matricula_id: MATRICULA_DEMO }).then(function (res) {
+    if (res && res.success && res.data && Array.isArray(res.data.aulas_concluidas)) {
+      res.data.aulas_concluidas.forEach(function (a) {
+        progress[a.aula_id] = { concluida: true, concluida_em: a.concluida_em };
+      });
+      serverAvailable = true;
+      saveProgress(progress);
+      render();
+    }
+  });
+}
+function completeLesson(aulaId) {
+  progress[aulaId] = { concluida: true, concluida_em: new Date().toISOString() };
+  saveProgress(progress);
+  render();
+  api('concluirAula', { matricula_id: MATRICULA_DEMO, aula_id: aulaId }).then(function (res) {
+    if (res && res.success) { serverAvailable = true; }
+  });
+}
+
+/* ---------- visões ---------- */
+function progressBar(pct) {
+  return '<div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso">' +
+    '<span style="width:' + pct + '%"></span></div>';
+}
+function courseCard(course) {
+  var p = courseProgress(course);
+  var lessons = allLessons(course).length;
+  return '<article class="card" data-search="' + esc((course.titulo + ' ' + course.trilha + ' ' + course.descricao).toLowerCase()) + '">' +
+    '<span class="badge">' + esc(course.trilha) + '</span>' +
+    '<h3>' + esc(course.titulo) + '</h3>' +
+    '<p>' + esc(course.descricao) + '</p>' +
+    '<p class="meta">' + lessons + ' aulas · ' + course.duracao_min + ' min</p>' +
+    progressBar(p.pct) +
+    '<p class="progress-label">' + p.done + ' de ' + p.total + ' aulas concluídas (' + p.pct + '%)</p>' +
+    '<a class="btn btn-primary" href="#/curso/' + esc(course.id) + '">Ver curso</a>' +
+    '</article>';
+}
+function viewHome() {
+  var featured = findCourse('CUR-006');
+  var next = firstIncompleteLesson();
+  var pct = totalLessons() ? Math.round(completedCount() / totalLessons() * 100) : 0;
+  var trilhas = {};
+  COURSES.forEach(function (c) { trilhas[c.trilha] = (trilhas[c.trilha] || 0) + 1; });
+  var trilhaHtml = Object.keys(trilhas).map(function (t) {
+    return '<li><strong>' + esc(t) + '</strong> — ' + trilhas[t] + (trilhas[t] === 1 ? ' curso' : ' cursos') + '</li>';
+  }).join('');
+  return '<section class="hero" aria-labelledby="titulo-home">' +
+    '<h1 id="titulo-home">Nosso cuidado investido em você — também ao aprender.</h1>' +
+    '<p>Educação financeira Porto Bank na prática — conta digital, cartão, Pix, investimentos, consórcio e financiamento — e um curso novo para criar documentos com IA.</p>' +
+    '<a class="btn btn-primary" href="#/cursos">Ver cursos</a> ' +
+    (next ? '<a class="btn btn-ghost" href="#/aula/' + esc(next.course.id) + '/' + esc(next.aula.id) + '">Continuar: ' + esc(next.aula.titulo) + '</a>' : '') +
+    '</section>' +
+    '<section aria-labelledby="titulo-destaque"><h2 id="titulo-destaque">Curso em destaque</h2>' +
+    (featured ? '<div class="grid">' + courseCard(featured) + '</div>' : '') +
+    '</section>' +
+    '<section aria-labelledby="titulo-trilhas"><h2 id="titulo-trilhas">Trilhas</h2><ul>' + trilhaHtml + '</ul></section>' +
+    '<section aria-labelledby="titulo-progresso"><h2 id="titulo-progresso">Seu progresso</h2>' +
+    progressBar(pct) +
+    '<p class="progress-label">' + completedCount() + ' de ' + totalLessons() + ' aulas concluídas (' + pct + '%)</p>' +
+    '<p><a href="#/progresso">Ver meu progresso</a></p></section>';
+}
+function viewCatalogo() {
+  var trilhas = ['Todas'];
+  COURSES.forEach(function (c) { if (trilhas.indexOf(c.trilha) === -1) trilhas.push(c.trilha); });
+  var options = trilhas.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
+  var cards = COURSES.map(courseCard).join('');
+  return '<h1>Catálogo de cursos</h1>' +
+    '<p>' + COURSES.length + ' cursos · trilhas de educação financeira Porto Bank e produtividade com IA.</p>' +
+    '<div class="filters">' +
+    '<label>Buscar <input type="search" id="busca" placeholder="Ex.: Pix, Copilot, consórcio" aria-label="Buscar curso"></label>' +
+    '<label>Trilha <select id="filtro-trilha" aria-label="Filtrar por trilha">' + options + '</select></label>' +
+    '</div>' +
+    '<div class="grid" id="grade-cursos">' + cards + '</div>' +
+    '<p class="notice" id="sem-resultado" hidden>Nenhum curso encontrado para essa busca.</p>';
+}
+function viewCurso(courseId) {
+  var course = findCourse(courseId);
+  if (!course) return viewNotFound();
+  var p = courseProgress(course);
+  var modules = course.modulos.map(function (m) {
+    var items = m.aulas.map(function (a) {
+      var done = progress[a.id] && progress[a.id].concluida;
+      return '<li><span class="' + (done ? 'done' : '') + '">' + (done ? '✓ ' : '') + '</span>' +
+        '<a href="#/aula/' + esc(course.id) + '/' + esc(a.id) + '">' + esc(a.titulo) + '</a>' +
+        '<span class="meta"> · ' + a.duracao_min + ' min</span></li>';
+    }).join('');
+    return '<details class="module" open><summary>' + esc(m.titulo) + '</summary><ul class="lesson-list">' + items + '</ul></details>';
+  }).join('');
+  var first = allLessons(course)[0];
+  return '<p class="breadcrumb"><a href="#/cursos">Cursos</a> / ' + esc(course.trilha) + '</p>' +
+    '<h1>' + esc(course.titulo) + '</h1>' +
+    '<p><span class="badge">' + esc(course.trilha) + '</span></p>' +
+    '<p>' + esc(course.descricao) + '</p>' +
+    '<p class="meta">' + allLessons(course).length + ' aulas · ' + course.duracao_min + ' min</p>' +
+    progressBar(p.pct) +
+    '<p class="progress-label">' + p.done + ' de ' + p.total + ' aulas concluídas (' + p.pct + '%)</p>' +
+    (first ? '<p><a class="btn btn-primary" href="#/aula/' + esc(course.id) + '/' + esc(first.aula.id) + '">' + (p.done ? 'Continuar curso' : 'Começar curso') + '</a></p>' : '') +
+    '<h2>Conteúdo do curso</h2>' + modules;
+}
+function viewAula(courseId, aulaId) {
+  var course = findCourse(courseId);
+  if (!course) return viewNotFound();
+  var flat = allLessons(course);
+  var idx = -1;
+  flat.forEach(function (l, i) { if (l.aula.id === aulaId) idx = i; });
+  if (idx === -1) return viewNotFound();
+  var lesson = flat[idx].aula;
+  var modulo = flat[idx].modulo;
+  var done = progress[aulaId] && progress[aulaId].concluida;
+  var body = '';
+  var full = courseId === 'CUR-006' ? findCopilotLesson(aulaId) : null;
+  if (full) {
+    var objetivos = full.aula.objetivos.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('');
+    var conteudo = full.aula.conteudo.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    var prompts = full.aula.exemplos_prompt.map(function (ex, i) {
+      return '<div class="prompt-box"><strong>' + esc(ex.titulo) + '</strong>' +
+        '<pre>' + esc(ex.prompt) + '</pre>' +
+        '<button type="button" class="btn btn-ghost" data-copy-aula="' + esc(aulaId) + '" data-copy-idx="' + i + '">Copiar prompt</button></div>';
+    }).join('');
+    body = '<h2>Objetivos</h2><ul class="objectives">' + objetivos + '</ul>' +
+      conteudo +
+      '<h2>Exemplos de prompt — prontos para copiar</h2>' + prompts +
+      '<div class="exercise"><strong>Exercício prático</strong><p>' + esc(full.aula.exercicio) + '</p></div>';
+  } else {
+    body = '<p>' + esc(lesson.resumo) + '</p>' +
+      '<div class="exercise"><strong>Exercício prático</strong><p>' + esc(lesson.exercicio) + '</p></div>' +
+      '<p class="notice">Conteúdo completo desta aula em produção. Nesta versão, o conteúdo detalhado está disponível no curso “Documentos com IA — Microsoft Copilot”.</p>';
+  }
+  var prev = idx > 0 ? flat[idx - 1] : null;
+  var next = idx < flat.length - 1 ? flat[idx + 1] : null;
+  var nav = '<nav class="lesson-nav" aria-label="Navegação entre aulas">' +
+    (prev ? '<a class="btn btn-ghost" href="#/aula/' + esc(course.id) + '/' + esc(prev.aula.id) + '">← ' + esc(prev.aula.titulo) + '</a>' : '<span></span>') +
+    (next ? '<a class="btn btn-ghost" href="#/aula/' + esc(course.id) + '/' + esc(next.aula.id) + '">' + esc(next.aula.titulo) + ' →</a>' : '<a class="btn btn-ghost" href="#/curso/' + esc(course.id) + '">Voltar ao curso</a>') +
+    '</nav>';
+  return '<p class="breadcrumb"><a href="#/cursos">Cursos</a> / <a href="#/curso/' + esc(course.id) + '">' + esc(course.titulo) + '</a> / ' + esc(modulo.titulo) + '</p>' +
+    '<h1>' + esc(lesson.titulo) + '</h1>' +
+    '<p class="meta">' + lesson.duracao_min + ' min · ' + esc(modulo.titulo) + '</p>' +
+    (done ? '<p class="done" role="status">✓ Aula concluída' + (serverAvailable ? ' (registrada na plataforma)' : ' (salva neste navegador)') + '</p>'
+          : '<p><button type="button" class="btn btn-primary" data-complete-aula="' + esc(aulaId) + '">Marcar como concluída</button></p>') +
+    body + nav;
+}
+function viewProgresso() {
+  var pct = totalLessons() ? Math.round(completedCount() / totalLessons() * 100) : 0;
+  var perCourse = COURSES.map(function (c) {
+    var p = courseProgress(c);
+    return '<article class="card"><h3>' + esc(c.titulo) + '</h3>' + progressBar(p.pct) +
+      '<p class="progress-label">' + p.done + ' de ' + p.total + ' aulas (' + p.pct + '%)</p>' +
+      '<a class="btn btn-ghost" href="#/curso/' + esc(c.id) + '">Abrir curso</a></article>';
+  }).join('');
+  return '<h1>Meu progresso</h1>' +
+    progressBar(pct) +
+    '<p class="progress-label">' + completedCount() + ' de ' + totalLessons() + ' aulas concluídas (' + pct + '%)</p>' +
+    '<p class="notice">O progresso é registrado na planilha <strong>Progresso</strong> quando a plataforma está no Apps Script (ADR 0001). Fora do Apps Script, ele fica salvo neste navegador (localStorage) como demonstração.</p>' +
+    '<h2>Por curso</h2><div class="grid">' + perCourse + '</div>';
+}
+function viewNotFound() {
+  return '<h1>Página não encontrada</h1><p>Essa rota não existe. <a href="#/">Voltar para a Home</a>.</p>';
+}
+
+/* ---------- eventos e roteamento ---------- */
+function bindEvents() {
+  document.querySelectorAll('[data-complete-aula]').forEach(function (btn) {
+    btn.addEventListener('click', function () { completeLesson(btn.getAttribute('data-complete-aula')); });
+  });
+  document.querySelectorAll('[data-copy-aula]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var found = findCopilotLesson(btn.getAttribute('data-copy-aula'));
+      if (!found) return;
+      var text = found.aula.exemplos_prompt[Number(btn.getAttribute('data-copy-idx'))].prompt;
+      var done = function () {
+        btn.textContent = 'Copiado!';
+        setTimeout(function () { btn.textContent = 'Copiar prompt'; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+  var busca = document.getElementById('busca');
+  var filtro = document.getElementById('filtro-trilha');
+  if (busca || filtro) {
+    var applyFilter = function () {
+      var q = busca ? busca.value.trim().toLowerCase() : '';
+      var t = filtro ? filtro.value : 'Todas';
+      var visible = 0;
+      document.querySelectorAll('#grade-cursos .card').forEach(function (card) {
+        var okQ = !q || card.getAttribute('data-search').indexOf(q) !== -1;
+        var okT = t === 'Todas' || card.querySelector('.badge').textContent === t;
+        card.hidden = !(okQ && okT);
+        if (okQ && okT) visible++;
+      });
+      var empty = document.getElementById('sem-resultado');
+      if (empty) empty.hidden = visible !== 0;
+    };
+    if (busca) busca.addEventListener('input', applyFilter);
+    if (filtro) filtro.addEventListener('change', applyFilter);
+  }
+}
+function fallbackCopy(text, done) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) { /* sem clipboard: o usuário copia manualmente */ }
+  document.body.removeChild(ta);
+  done();
+}
+function parseHash() {
+  return location.hash.replace(/^#\/?/, '').split('/').filter(function (s) { return s; });
+}
+function updateNav(parts) {
+  var current = parts.length === 0 ? 'home' : parts[0] === 'cursos' || parts[0] === 'curso' || parts[0] === 'aula' ? 'cursos' : parts[0];
+  document.querySelectorAll('nav.main a').forEach(function (a) {
+    if (a.getAttribute('data-nav') === current) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+}
+function render() {
+  var parts = parseHash();
+  var html;
+  if (parts.length === 0) html = viewHome();
+  else if (parts[0] === 'cursos') html = viewCatalogo();
+  else if (parts[0] === 'curso' && parts[1]) html = viewCurso(parts[1]);
+  else if (parts[0] === 'aula' && parts[1] && parts[2]) html = viewAula(parts[1], parts[2]);
+  else if (parts[0] === 'progresso') html = viewProgresso();
+  else html = viewNotFound();
+  document.getElementById('app').innerHTML = html;
+  bindEvents();
+  updateNav(parts);
+  var h1 = document.querySelector('#app h1');
+  if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', render);
+render();
+syncFromServer();
+</script>
 </body>
 </html>

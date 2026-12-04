@@ -19,6 +19,25 @@ Slogan: “Nosso cuidado investido em você.”
 1. Aluno lista cursos → detalha → matricula-se (com Lock, sem duplicar).
 2. Aluno conclui aulas → progresso atualizado → avaliação ao fim da trilha.
 3. Admin recebe resumo diário por e-mail (job) e acompanha em Sheet.
+4. E-mails transacionais passam pela fila `EmailQueue` (boas-vindas,
+   lembrete de aula, certificado) — envio em lote por trigger, nunca
+   direto no request do aluno (ver `src/gas/EmailService.gs`).
+
+## Catálogo (v0.3.0)
+| ID | Curso | Trilha | Duração |
+|---|---|---|---|
+| CUR-001 | Conta Digital Porto Bank — Primeiros Passos | Conta Digital | 60 min |
+| CUR-002 | Cartão e Pix com Segurança | Pagamentos | 45 min |
+| CUR-003 | Investimentos para Começar | Investimentos | 90 min |
+| CUR-004 | Consórcio: Planejar a Conquista | Consórcio | 60 min |
+| CUR-005 | Financiamento sem Susto | Crédito | 75 min |
+| CUR-006 | Documentos com IA — Microsoft Copilot | Produtividade | 300 min |
+
+O curso CUR-006 ensina a criar documentos com o Microsoft Copilot
+(Word, Excel, PowerPoint, Outlook e Copilot Chat): prompts que funcionam,
+documentos, planilhas, apresentações, e-mails e atas, projeto final e
+boas práticas de privacidade. Desenho completo em `specs/COURSE_COPILOT.md`
+e conteúdo em `content/courses/copilot-documentos-ia.json`.
 
 ## Fora do escopo (v1)
 Gamificação, mobile nativo, pagamento, certificado digital assinado, relatório avançado / BI.
