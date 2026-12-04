@@ -78,6 +78,7 @@ desenho em `specs/COURSE_COPILOT.md`.
 ```
 porto-bank-edu/
   AGENTS.md                     Instruções que o agente lê ao abrir o projeto
+  GEMINI.md                     Resumo executivo lido pelo Antigravity em toda sessão
   COMO_ABRIR_NO_ANTIGRAVITY.md  Passo a passo de importação + primeiro /swarm
   .antigravity/
     rules.md                    Regras do projeto (lidas pelo Antigravity)

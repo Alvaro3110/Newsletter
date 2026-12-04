@@ -4,6 +4,14 @@ Formato: Keep a Changelog. Versões: [Unreleased] / [x.y.z] - data.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-04
+### Added
+- `GEMINI.md` na raiz — resumo executivo lido automaticamente pelo
+  Antigravity em toda sessão (sem frontmatter, always-on): o que é o
+  projeto, mapa de arquivos, método `/swarm` por fase e as regras que
+  nunca podem ser quebradas. Aponta para `.antigravity/HARNESS.md`,
+  `GUARDRAILS.md` e `SWARM.md` como fontes completas.
+
 ## [0.3.0] - 2026-12-04
 ### Added
 - E-mail via Apps Script: `src/gas/EmailService.gs` — fila em Sheet
